@@ -16,7 +16,7 @@ import {
   User,
   X,
 } from 'lucide-react'
-import { LostFoundCase } from '../types'
+import { LostFoundCase, TraceUser } from '../types'
 import { ItemIllustration, RecoveryQrCode } from './ItemIllustration'
 
 export type ModalMode = 'interactive' | 'demo'
@@ -25,6 +25,7 @@ interface AgenticWorkflowModalProps {
   isOpen: boolean
   mode: ModalMode
   activeCase: LostFoundCase | null
+  currentUser?: TraceUser | null
   onClose: () => void
   onVerifiedCase: (caseId: string) => void
   onMarkRecovered: (caseId: string) => void
@@ -50,6 +51,7 @@ export const AgenticWorkflowModal: React.FC<AgenticWorkflowModalProps> = ({
   isOpen,
   mode,
   activeCase,
+  currentUser = null,
   onClose,
   onVerifiedCase,
   onMarkRecovered,
@@ -471,10 +473,10 @@ export const AgenticWorkflowModal: React.FC<AgenticWorkflowModalProps> = ({
                     type="button"
                     onClick={() => jumpToDemoStage(idx)}
                     className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${isCurrent
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : isDone
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : isDone
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                       }`}
                   >
                     {label}
@@ -488,8 +490,8 @@ export const AgenticWorkflowModal: React.FC<AgenticWorkflowModalProps> = ({
             <ol className="grid grid-cols-3 gap-2 text-xs font-semibold">
               <li
                 className={`flex items-center gap-2 rounded-xl px-3 py-2 border ${step === 1
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-800'
-                    : 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-800'
+                  : 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
                   }`}
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-bold shadow-2xs">
@@ -499,10 +501,10 @@ export const AgenticWorkflowModal: React.FC<AgenticWorkflowModalProps> = ({
               </li>
               <li
                 className={`flex items-center gap-2 rounded-xl px-3 py-2 border ${step === 2
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-800'
-                    : step > 2
-                      ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
-                      : 'border-slate-200 bg-slate-50 text-slate-500'
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-800'
+                  : step > 2
+                    ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
+                    : 'border-slate-200 bg-slate-50 text-slate-500'
                   }`}
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-bold shadow-2xs">
@@ -512,8 +514,8 @@ export const AgenticWorkflowModal: React.FC<AgenticWorkflowModalProps> = ({
               </li>
               <li
                 className={`flex items-center gap-2 rounded-xl px-3 py-2 border ${step === 3
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                    : 'border-slate-200 bg-slate-50 text-slate-500'
+                  ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                  : 'border-slate-200 bg-slate-50 text-slate-500'
                   }`}
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-bold shadow-2xs">
@@ -1013,10 +1015,10 @@ export const AgenticWorkflowModal: React.FC<AgenticWorkflowModalProps> = ({
                         {msg.sender !== 'user' && (
                           <span
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${msg.sender === 'system-error'
-                                ? 'bg-amber-500'
-                                : msg.verified
-                                  ? 'bg-emerald-600'
-                                  : 'bg-indigo-600'
+                              ? 'bg-amber-500'
+                              : msg.verified
+                                ? 'bg-emerald-600'
+                                : 'bg-indigo-600'
                               }`}
                           >
                             {msg.sender === 'system-error' ? (
@@ -1031,12 +1033,12 @@ export const AgenticWorkflowModal: React.FC<AgenticWorkflowModalProps> = ({
 
                         <div
                           className={`max-w-md rounded-2xl px-4 py-2.5 text-sm shadow-2xs ${msg.sender === 'user'
-                              ? 'rounded-tr-xs bg-indigo-600 text-white'
-                              : msg.sender === 'system-error'
-                                ? 'rounded-tl-xs border border-amber-300 bg-amber-50 text-amber-900 font-medium'
-                                : msg.verified
-                                  ? 'rounded-tl-xs border border-emerald-200 bg-emerald-50 text-emerald-900 font-semibold'
-                                  : 'rounded-tl-xs border border-slate-200 bg-white text-slate-800'
+                            ? 'rounded-tr-xs bg-indigo-600 text-white'
+                            : msg.sender === 'system-error'
+                              ? 'rounded-tl-xs border border-amber-300 bg-amber-50 text-amber-900 font-medium'
+                              : msg.verified
+                                ? 'rounded-tl-xs border border-emerald-200 bg-emerald-50 text-emerald-900 font-semibold'
+                                : 'rounded-tl-xs border border-slate-200 bg-white text-slate-800'
                             }`}
                         >
                           {msg.text}
@@ -1142,6 +1144,8 @@ export const AgenticWorkflowModal: React.FC<AgenticWorkflowModalProps> = ({
                   recoveryCode={recoveryCode}
                   pickupPoint={pickupPoint}
                   markedRecovered={markedRecoveredLocal}
+                  verifiedAccount={Boolean(activeCase.verifiedAccount || currentUser)}
+                  ownerName={activeCase.reportedBy ?? currentUser?.name}
                   onMarkRecovered={handleConfirmRecovered}
                 />
               )}
@@ -1158,6 +1162,8 @@ interface RecoveryPassCardProps {
   recoveryCode: string
   pickupPoint: string
   markedRecovered: boolean
+  verifiedAccount?: boolean
+  ownerName?: string
   onMarkRecovered: () => void
 }
 
@@ -1166,6 +1172,8 @@ const RecoveryPassCard: React.FC<RecoveryPassCardProps> = ({
   recoveryCode,
   pickupPoint,
   markedRecovered,
+  verifiedAccount = false,
+  ownerName,
   onMarkRecovered,
 }) => {
   return (
@@ -1182,10 +1190,18 @@ const RecoveryPassCard: React.FC<RecoveryPassCardProps> = ({
               <ShieldCheck className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                {markedRecovered ? 'RECOVERED & CLOSED' : 'VERIFIED RECOVERY PASS'}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  {markedRecovered ? 'RECOVERED & CLOSED' : 'VERIFIED RECOVERY PASS'}
+                </span>
+                {verifiedAccount && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3 w-3 text-[#10B981]" aria-hidden="true" />
+                    Verified Account{ownerName ? ` • ${ownerName}` : ''}
+                  </span>
+                )}
+              </div>
               <h2 className="mt-1 font-display text-lg font-extrabold text-slate-900">
                 {title}
               </h2>
@@ -1237,8 +1253,8 @@ const RecoveryPassCard: React.FC<RecoveryPassCardProps> = ({
                 onClick={onMarkRecovered}
                 disabled={markedRecovered}
                 className={`inline-flex min-h-[46px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition ${markedRecovered
-                    ? 'bg-emerald-100 text-emerald-800 cursor-default'
-                    : 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 cursor-pointer'
+                  ? 'bg-emerald-100 text-emerald-800 cursor-default'
+                  : 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 cursor-pointer'
                   }`}
               >
                 <CheckCircle2 className="h-4.5 w-4.5" aria-hidden="true" />

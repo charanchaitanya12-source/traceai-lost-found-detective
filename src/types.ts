@@ -50,6 +50,19 @@ export interface MatchBreakdown {
   finderNoteSummary: string
 }
 
+export type UserRole = 'User / Commuter' | 'Security / Hub Staff'
+
+export interface TraceUser {
+  id: string
+  name: string
+  email: string
+  phone: string
+  identifier: string
+  role: UserRole
+  verifiedBadge: 'Verified Member' | 'Hub Admin'
+  initials: string
+}
+
 export interface LostFoundCase {
   id: string
   title: string
@@ -68,6 +81,9 @@ export interface LostFoundCase {
   pickupPoint?: string
   imageDataUrl?: string
   isUserSubmitted?: boolean
+  reportedBy?: string
+  reporterContact?: string
+  verifiedAccount?: boolean
 }
 
 export interface NotificationAlert {

@@ -189,13 +189,12 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
                   width: `${node.w}%`,
                   height: `${node.h}%`,
                 }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-lg border px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer ${
-                  active
+                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-lg border px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer ${active
                     ? isAmber
                       ? 'border-[#F59E0B] bg-amber-50/95 text-[#B45309] ring-2 ring-amber-500/25 shadow-sm z-10'
                       : 'border-[#10B981] bg-emerald-50/95 text-[#047857] ring-2 ring-emerald-500/25 shadow-sm z-10'
                     : 'border-[#E2E8F0] bg-white/90 text-[#475569] hover:border-indigo-300 hover:bg-indigo-50/40'
-                }`}
+                  }`}
               >
                 <span className="font-mono-tech text-[9px] font-bold opacity-70">
                   {node.code}
@@ -210,9 +209,8 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
                     initial={{ scale: 0.4, y: -10, opacity: 0 }}
                     animate={{ scale: 1, y: 0, opacity: 1 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-                    className={`absolute -top-2.5 right-1 flex h-5 w-5 items-center justify-center rounded-full text-white shadow-md ${
-                      isAmber ? 'bg-[#F59E0B]' : 'bg-[#10B981]'
-                    }`}
+                    className={`absolute -top-2.5 right-1 flex h-5 w-5 items-center justify-center rounded-full text-white shadow-md ${isAmber ? 'bg-[#F59E0B]' : 'bg-[#10B981]'
+                      }`}
                   >
                     <MapPin className="h-3 w-3" aria-hidden="true" />
                   </motion.span>
@@ -227,9 +225,8 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
               key={`mini-live-${pin.item.id}`}
               title={`${pin.item.title} (${pin.item.status})`}
               style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-              className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 h-2 w-2 rounded-full ring-2 ring-white ${
-                pin.isLost ? 'bg-[#F59E0B]' : 'bg-[#4F46E5]'
-              }`}
+              className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 h-2 w-2 rounded-full ring-2 ring-white ${pin.isLost ? 'bg-[#F59E0B]' : 'bg-[#4F46E5]'
+                }`}
             />
           ))}
         </div>
@@ -239,11 +236,11 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
 
   // ==================== FULL INTERACTIVE DETECTIVE SPATIAL MAP ====================
   return (
-    <div className="rounded-3xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]">
+    <div className="rounded-2xl border border-indigo-100/80 bg-white/90 backdrop-blur-md p-3.5 sm:p-4 shadow-[0_8px_30px_rgba(79,70,229,0.06)]">
       {/* Map Header & Legend */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-indigo-50 pb-2.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50/80 border border-indigo-200 text-[#4F46E5]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 border border-sky-200/80 text-[#0EA5E9]">
             <Compass className="h-4.5 w-4.5" aria-hidden="true" />
           </div>
           <div>
@@ -256,17 +253,17 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
           </div>
         </div>
 
-        {/* Pin Legend */}
+        {/* Pin Legend — Sunset Coral, Electric Sky, Mint Emerald */}
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[#B45309]">
-            <span className="h-2 w-2 rounded-full bg-[#F59E0B]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-orange-700">
+            <span className="h-2 w-2 rounded-full bg-[#F97316]" aria-hidden="true" />
             Lost / Investigating
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-[#4F46E5]">
-            <span className="h-2 w-2 rounded-full bg-[#4F46E5]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-sky-700">
+            <span className="h-2 w-2 rounded-full bg-[#0EA5E9]" aria-hidden="true" />
             AI Match Found
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[#047857]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700">
             <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
             Verified / Vault
           </span>
@@ -274,7 +271,7 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
       </div>
 
       {/* Spatial Canvas */}
-      <div className="relative h-[420px] sm:h-[460px] w-full overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+      <div className="relative h-[340px] sm:h-[360px] w-full overflow-hidden rounded-2xl border border-indigo-100/80 bg-[#F8FAFF]">
         <MapBackdropSvg
           zone={selectedZone}
           nodes={layoutNodes}
@@ -297,13 +294,12 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
                 width: `${node.w}%`,
                 height: `${node.h}%`,
               }}
-              className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border transition duration-300 flex flex-col justify-between p-2 ${
-                isFocusedZone
+              className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border transition duration-300 flex flex-col justify-between p-2 ${isFocusedZone
                   ? 'border-[#4F46E5] bg-indigo-50/55 shadow-sm'
                   : isMatchedTarget
                     ? 'border-[#10B981] bg-emerald-50/55 shadow-sm'
                     : 'border-[#E2E8F0] bg-white/80'
-              }`}
+                }`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="font-mono-tech text-[10px] font-bold text-[#64748B]">
@@ -337,15 +333,15 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
         {plottedPins.map((pin) => {
           const isFocused = pin.item.id === focusedCaseId
           const pinColor = pin.isLost
-            ? 'bg-[#F59E0B] border-amber-700 text-slate-950'
+            ? 'bg-[#F97316] border-orange-800 text-white'
             : pin.isMatched
-              ? 'bg-[#4F46E5] border-indigo-900 text-white'
+              ? 'bg-[#0EA5E9] border-sky-800 text-white'
               : 'bg-[#10B981] border-emerald-800 text-white'
 
           const pulseColor = pin.isLost
-            ? 'bg-[#F59E0B]'
+            ? 'bg-[#F97316]'
             : pin.isMatched
-              ? 'bg-[#6366F1]'
+              ? 'bg-[#0EA5E9]'
               : 'bg-[#10B981]'
 
           return (
@@ -358,9 +354,8 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
               onClick={() => onSelectCase?.(isFocused ? null : pin.item.id)}
               style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
               aria-label={`Inspect ${pin.item.title} at ${pin.zoneName} (${pin.item.status})`}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer ${
-                isFocused ? 'z-30' : 'z-20 hover:z-30'
-              }`}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer ${isFocused ? 'z-30' : 'z-20 hover:z-30'
+                }`}
             >
               {/* Animated Indigo Sonar Ring for Focused Item Spotlight */}
               {isFocused && (
@@ -441,13 +436,12 @@ export const InteractiveHubMap: React.FC<InteractiveHubMapProps> = ({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-1">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                        focusedPin.isLost
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${focusedPin.isLost
                           ? 'border-amber-200 bg-amber-50 text-[#B45309]'
                           : focusedPin.isMatched
                             ? 'border-indigo-200 bg-indigo-50/90 text-[#4F46E5]'
                             : 'border-emerald-200 bg-emerald-50 text-[#047857]'
-                      }`}
+                        }`}
                     >
                       {focusedPin.item.status === 'Match Found' && focusedPin.item.matchConfidence
                         ? `${focusedPin.item.matchConfidence}% Match Found`

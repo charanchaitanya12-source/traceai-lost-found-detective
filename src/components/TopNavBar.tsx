@@ -5,6 +5,7 @@ import {
   Bell,
   CheckCircle2,
   ChevronDown,
+  LogOut,
   MapPin,
   Play,
   Search,
@@ -13,7 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { HUB_ZONES } from '../data/mockCases'
-import { HubZone, NotificationAlert } from '../types'
+import { HubZone, NotificationAlert, TraceUser } from '../types'
 
 interface TopNavBarProps {
   selectedZone: HubZone
@@ -25,6 +26,8 @@ interface TopNavBarProps {
   onNotificationClick: (alert: NotificationAlert) => void
   onDismissNotification: (id: string) => void
   onStartDemo: () => void
+  currentUser: TraceUser | null
+  onSignOut: () => void
 }
 
 export const TopNavBar: React.FC<TopNavBarProps> = ({
@@ -37,6 +40,8 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
   onNotificationClick,
   onDismissNotification,
   onStartDemo,
+  currentUser,
+  onSignOut,
 }) => {
   const [notifOpen, setNotifOpen] = useState(false)
   const notifContainerRef = useRef<HTMLDivElement>(null)
@@ -54,7 +59,9 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
       }
     }
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setNotifOpen(false)
+      if (event.key === 'Escape') {
+        setNotifOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleOutsideClick)
     document.addEventListener('keydown', handleEscape)
@@ -65,50 +72,50 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
   }, [])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]">
+    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-indigo-100/80 shadow-[0_8px_30px_rgba(79,70,229,0.05)]">
       {/* Skip link for keyboard accessibility */}
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      {/* Prominent Interactive Demo / Walkthrough Trigger Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-900/60">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-amber-300 uppercase">
-              <Sparkles className="h-3 w-3 text-[#F59E0B]" aria-hidden="true" />
-              30-Sec Agentic Walkthrough
+      {/* Slim Single-Line Vibrant Gradient Announcement Ribbon */}
+      <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 text-white py-2 px-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 overflow-x-auto whitespace-nowrap">
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur-xs">
+              <Sparkles className="h-3 w-3 text-sky-100" aria-hidden="true" />
+              30-SEC AGENTIC WALKTHROUGH
             </span>
-            <p className="font-medium text-slate-200">
-              See the full autonomous loop:{' '}
-              <span className="hidden md:inline text-white font-semibold">
-                Report Lost Item <span className="text-amber-400">→</span> AI Vision Scan <span className="text-amber-400">→</span> 94% Match <span className="text-amber-400">→</span> Ownership Gate <span className="text-emerald-400">→</span> Recovery Pass
+            <p className="font-medium text-indigo-50">
+              <span className="hidden md:inline">
+                Report Lost → AI Vision Scan → 94% Match → Ownership Gate → Recovery Pass
               </span>
-              <span className="md:hidden text-white font-semibold">
-                AI Scan → 94% Match → Verification Gate → QR Pass
+              <span className="md:hidden">
+                Lost → AI Scan → 94% Match → QR Pass
               </span>
             </p>
           </div>
+
           <button
             type="button"
             onClick={onStartDemo}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#F59E0B] px-3.5 py-1 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-amber-400 active:scale-[0.98] cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50 active:scale-[0.98] cursor-pointer"
           >
-            <Play className="h-3.5 w-3.5 fill-slate-950 text-slate-950" aria-hidden="true" />
+            <Play className="h-3 w-3 fill-indigo-600 text-indigo-600" aria-hidden="true" />
             Launch Interactive Demo
           </button>
         </div>
       </div>
 
-      {/* Main Hub Bar */}
+      {/* Main Floating Frosted-Glass Hub Bar */}
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand Logo with Scanner Pulse */}
         <div className="flex items-center gap-3">
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-[#4F46E5] text-white shadow-sm shadow-indigo-600/25">
+          <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
             <Search className="h-5 w-5 relative z-10" aria-hidden="true" />
             <motion.span
               aria-hidden="true"
-              className="absolute inset-0 rounded-xl border-2 border-[#6366F1]"
+              className="absolute inset-0 rounded-xl border-2 border-sky-300/80"
               animate={{ scale: [1, 1.25, 1.35], opacity: [0.65, 0.25, 0] }}
               transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
             />
@@ -121,9 +128,9 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="font-display text-xl font-extrabold tracking-tight text-[#0F172A]">
-                Trace<span className="text-[#4F46E5]">AI</span>
+                Trace<span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">AI</span>
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#4F46E5]">
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-indigo-100 bg-indigo-50/90 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
                 The Lost &amp; Found Detective • {currentZoneInfo.subtitle}
               </span>
             </div>
@@ -133,23 +140,23 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
           </div>
         </div>
 
-        {/* Live Counters (Desktop / Tablet) — Multi-color Semantic Accents */}
+        {/* Live Counters (Desktop / Tablet) — Cheerful Semantic Pills */}
         <div
           className="hidden xl:flex items-center gap-2 text-xs font-semibold"
           aria-label="Live hub metrics"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[#B45309]">
-            <span className="h-2 w-2 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-orange-50/90 px-3 py-1.5 text-orange-700">
+            <span className="h-2 w-2 rounded-full bg-[#F97316] animate-pulse" aria-hidden="true" />
             <strong className="font-bold tabular-nums">{activeCount}</strong>{' '}
             Active Investigations
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[#047857]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3 py-1.5 text-emerald-700">
             <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
             <strong className="font-bold tabular-nums">{recoveredCount}</strong>{' '}
             Recovered
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-[#4F46E5]">
-            <Activity className="h-3.5 w-3.5 text-[#6366F1]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/90 px-3 py-1.5 text-sky-700">
+            <Activity className="h-3.5 w-3.5 text-[#0EA5E9]" aria-hidden="true" />
             <strong className="font-bold tabular-nums">{matchRate}</strong>{' '}
             Match Rate
           </span>
@@ -157,13 +164,13 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
 
         {/* Controls: Zone Selector + Notification Bell */}
         <div className="flex items-center gap-2.5">
-          {/* Zone Selector Dropdown */}
+          {/* Bordered Hub Switcher */}
           <div className="relative flex items-center">
             <label htmlFor="hub-zone-select" className="visually-hidden">
               Select monitoring zone
             </label>
             <MapPin
-              className="pointer-events-none absolute left-3 h-4 w-4 text-[#4F46E5]"
+              className="pointer-events-none absolute left-3 h-4 w-4 text-indigo-600"
               aria-hidden="true"
             />
             <select
@@ -171,7 +178,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
               name="hubZone"
               value={selectedZone}
               onChange={(e) => onSelectZone(e.target.value as HubZone)}
-              className="min-h-[40px] appearance-none rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-8 text-xs sm:text-sm font-semibold text-[#0F172A] shadow-2xs transition hover:border-indigo-300 focus:border-[#4F46E5] cursor-pointer"
+              className="min-h-[40px] appearance-none rounded-xl border border-indigo-100 bg-white/95 pl-9 pr-8 text-xs sm:text-sm font-semibold text-[#0F172A] shadow-2xs transition hover:border-indigo-300 focus:border-indigo-500 cursor-pointer"
             >
               {HUB_ZONES.map((zone) => (
                 <option key={zone.id} value={zone.id}>
@@ -193,13 +200,13 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
               aria-expanded={notifOpen}
               aria-haspopup="true"
               aria-label={`Autonomous match alerts (${unreadCount} unread)`}
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#0F172A] shadow-2xs transition hover:border-indigo-300 hover:text-[#4F46E5] cursor-pointer"
+              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-100 bg-white/95 text-[#0F172A] shadow-2xs transition hover:border-indigo-300 hover:text-indigo-600 cursor-pointer"
             >
               <Bell className="h-4.5 w-4.5" aria-hidden="true" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#4F46E5] px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
                   {unreadCount}
-                  <span className="absolute inset-0 rounded-full bg-[#6366F1] animate-ping opacity-60" />
+                  <span className="absolute inset-0 rounded-full bg-sky-400 animate-ping opacity-60" />
                 </span>
               )}
             </button>
@@ -211,11 +218,11 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.97 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute right-0 mt-2 w-80 sm:w-96 origin-top-right rounded-2xl border border-[#E2E8F0] bg-white p-3 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.12)] z-50"
+                  className="absolute right-0 mt-2 w-80 sm:w-96 origin-top-right rounded-2xl border border-indigo-100/80 bg-white/95 backdrop-blur-xl p-3 shadow-[0_12px_36px_rgba(79,70,229,0.12)] z-50"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 px-1">
+                  <div className="flex items-center justify-between border-b border-indigo-50 pb-2.5 px-1">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-[#4F46E5]" aria-hidden="true" />
+                      <ShieldCheck className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                       <span className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                         Autonomous Agent Alerts
                       </span>
@@ -224,7 +231,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
                       type="button"
                       onClick={() => setNotifOpen(false)}
                       aria-label="Close notifications"
-                      className="rounded-lg p-1 text-[#64748B] hover:bg-slate-100 hover:text-[#0F172A] cursor-pointer"
+                      className="rounded-lg p-1 text-[#64748B] hover:bg-indigo-50 hover:text-[#0F172A] cursor-pointer"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -239,11 +246,10 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
                       notifications.map((alert) => (
                         <div
                           key={alert.id}
-                          className={`group relative rounded-xl border p-2.5 transition ${
-                            alert.unread
-                              ? 'border-indigo-200 bg-indigo-50/80'
-                              : 'border-[#E2E8F0] bg-[#F8FAFC]'
-                          }`}
+                          className={`group relative rounded-xl border p-2.5 transition ${alert.unread
+                              ? 'border-sky-200 bg-sky-50/70'
+                              : 'border-indigo-100/80 bg-[#F8FAFF]'
+                            }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <button
@@ -255,17 +261,17 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
                               className="text-left flex-1 cursor-pointer"
                             >
                               <div className="flex items-center gap-1.5">
-                                <span className="inline-flex items-center rounded-md bg-[#4F46E5] px-1.5 py-0.5 text-[10px] font-bold text-white font-mono-tech">
+                                <span className="inline-flex items-center rounded-md bg-gradient-to-r from-indigo-600 to-violet-600 px-1.5 py-0.5 text-[10px] font-bold text-white font-mono-tech">
                                   {alert.confidence}% MATCH
                                 </span>
                                 <span className="text-[11px] font-semibold text-[#64748B]">
                                   {alert.timestamp}
                                 </span>
                               </div>
-                              <p className="mt-1 text-xs font-semibold text-[#0F172A] group-hover:text-[#4F46E5]">
+                              <p className="mt-1 text-xs font-semibold text-[#0F172A] group-hover:text-indigo-700">
                                 {alert.message}
                               </p>
-                              <span className="mt-1.5 inline-flex items-center text-[11px] font-semibold text-[#4F46E5]">
+                              <span className="mt-1.5 inline-flex items-center text-[11px] font-semibold text-indigo-600">
                                 Open Verification Gate →
                               </span>
                             </button>
@@ -286,21 +292,33 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
               )}
             </AnimatePresence>
           </div>
+
+          {/* Compact Logout Icon Button when logged in */}
+          {currentUser && (
+            <button
+              type="button"
+              onClick={onSignOut}
+              aria-label="Logout"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-100 bg-white/95 text-[#475569] shadow-2xs transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#F97316] cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Compact Mobile/Tablet Metrics Strip */}
-      <div className="flex xl:hidden items-center justify-center gap-4 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-1.5 text-[11px] font-semibold text-[#475569] overflow-x-auto">
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#B45309]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" aria-hidden="true" />
+      <div className="flex xl:hidden items-center justify-center gap-4 border-t border-indigo-100/70 bg-[#F8FAFF]/90 px-4 py-1.5 text-[11px] font-semibold text-[#475569] overflow-x-auto">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-orange-700">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" aria-hidden="true" />
           <strong className="tabular-nums">{activeCount}</strong> Active Investigations
         </span>
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#047857]">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-emerald-700">
           <CheckCircle2 className="h-3 w-3 text-[#10B981]" aria-hidden="true" />
           <strong className="tabular-nums">{recoveredCount}</strong> Recovered
         </span>
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#4F46E5]">
-          <Activity className="h-3 w-3 text-[#6366F1]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sky-700">
+          <Activity className="h-3 w-3 text-[#0EA5E9]" aria-hidden="true" />
           <strong className="tabular-nums">{matchRate}</strong> Match Rate
         </span>
       </div>

@@ -12,10 +12,12 @@ import {
   ScanLine,
   Search,
   Shield,
+  ShieldCheck,
   Sparkles,
   Tag,
   Trash2,
   UploadCloud,
+  UserCheck,
   Vault,
   X,
 } from 'lucide-react'
@@ -31,6 +33,7 @@ import {
   ItemCategory,
   ItemVisualKind,
   LostFoundCase,
+  TraceUser,
 } from '../types'
 import {
   analyzeImageWithSmartVision,
@@ -52,6 +55,9 @@ export interface LostSubmissionPayload {
   visualKind: ItemVisualKind
   imageDataUrl?: string
   extractedTags: ExtractedTag[]
+  reporterName?: string
+  reporterContact?: string
+  verifiedAccount: boolean
 }
 
 export interface FoundSubmissionPayload {
@@ -63,6 +69,9 @@ export interface FoundSubmissionPayload {
   visualKind: ItemVisualKind
   imageDataUrl?: string
   extractedTags: ExtractedTag[]
+  reporterName?: string
+  reporterContact?: string
+  verifiedAccount: boolean
 }
 
 interface ReportWorkspaceProps {
@@ -70,6 +79,7 @@ interface ReportWorkspaceProps {
   onTabChange: (tab: WorkspaceTab) => void
   selectedZone: HubZone
   cases: LostFoundCase[]
+  currentUser: TraceUser | null
   onSubmitLost: (payload: LostSubmissionPayload) => void
   onSubmitFound: (payload: FoundSubmissionPayload) => void
 }
@@ -79,6 +89,7 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
   onTabChange,
   selectedZone,
   cases,
+  currentUser,
   onSubmitLost,
   onSubmitFound,
 }) => {
@@ -96,6 +107,20 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
   const apiPopoverRef = useRef<HTMLDivElement>(null)
 
   const zoneLocations = ZONE_LOCATIONS[selectedZone]
+
+  // Reporter identity state (auto-filled with logged-in user's Email and Phone Number)
+  const [reporterEmail, setReporterEmail] = useState(currentUser?.email ?? '')
+  const [reporterPhone, setReporterPhone] = useState(currentUser?.phone ?? '')
+
+  useEffect(() => {
+    if (currentUser) {
+      setReporterEmail(currentUser.email)
+      setReporterPhone(currentUser.phone)
+    } else {
+      setReporterEmail('')
+      setReporterPhone('')
+    }
+  }, [currentUser])
 
   // Lost form state (clean, zero hardcoded Sony defaults)
   const [lostTitle, setLostTitle] = useState('')
@@ -434,6 +459,11 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
       visualKind: lostVisualKind,
       imageDataUrl: lostImageUrl,
       extractedTags: syncedTags,
+      reporterName: currentUser?.name ?? (reporterEmail.trim() || undefined),
+      reporterContact:
+        [reporterEmail.trim(), reporterPhone.trim()].filter(Boolean).join(' • ') ||
+        undefined,
+      verifiedAccount: Boolean(currentUser),
     })
   }
 
@@ -461,10 +491,15 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
         syncedTags.length > 0
           ? syncedTags
           : [
-              { label: 'Category', value: foundCategory },
-              { label: 'Zone', value: foundLocation },
-              { label: 'Security', value: 'Private Gate Active' },
-            ],
+            { label: 'Category', value: foundCategory },
+            { label: 'Zone', value: foundLocation },
+            { label: 'Security', value: 'Private Gate Active' },
+          ],
+      reporterName: currentUser?.name ?? (reporterEmail.trim() || undefined),
+      reporterContact:
+        [reporterEmail.trim(), reporterPhone.trim()].filter(Boolean).join(' • ') ||
+        undefined,
+      verifiedAccount: Boolean(currentUser),
     })
     setVaultDepositSuccess({ vaultCode, title: foundTitle.trim() })
   }
@@ -490,11 +525,10 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                 onClick={() => setShowApiPanel((v) => !v)}
                 aria-expanded={showApiPanel}
                 aria-haspopup="true"
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer ${
-                  geminiApiKey
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer ${geminiApiKey
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'
-                }`}
+                  }`}
               >
                 <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
                 {geminiApiKey ? 'AI Engine: Gemini 2.5 Flash' : 'AI Engine: Smart Vision (Auto)'}
@@ -600,11 +634,11 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
           </p>
         </div>
 
-        {/* Accessible Tablist — Distinct Warm Amber (Lost) vs Rich Emerald (Found) */}
+        {/* Accessible Tablist — Warm Sunset Coral (Lost) vs Fresh Mint Emerald (Found) */}
         <div
           role="tablist"
           aria-label="Report lost or found item"
-          className="inline-flex self-start lg:self-auto rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]"
+          className="inline-flex self-start lg:self-auto rounded-2xl border border-indigo-100/80 bg-white/90 backdrop-blur-md p-1.5 shadow-[0_8px_30px_rgba(79,70,229,0.06)]"
         >
           <button
             ref={lostTabRef}
@@ -614,21 +648,20 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
             aria-selected={activeTab === 'lost'}
             onClick={() => onTabChange('lost')}
             onKeyDown={handleTabKeyDown}
-            className={`relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
-              activeTab === 'lost'
-                ? 'text-[#B45309]'
+            className={`relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${activeTab === 'lost'
+                ? 'text-orange-700'
                 : 'text-[#475569] hover:text-[#0F172A]'
-            }`}
+              }`}
           >
             {activeTab === 'lost' && (
               <motion.span
                 layoutId="reportTabPill"
                 transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-xl bg-amber-50 border border-amber-200 border-b-2 border-b-[#F59E0B] shadow-2xs"
+                className="absolute inset-0 rounded-xl bg-orange-50 border border-orange-200 border-b-2 border-b-[#F97316] shadow-2xs"
               />
             )}
             <Search
-              className={`relative z-10 h-4 w-4 ${activeTab === 'lost' ? 'text-[#F59E0B]' : ''}`}
+              className={`relative z-10 h-4 w-4 ${activeTab === 'lost' ? 'text-[#F97316]' : ''}`}
               aria-hidden="true"
             />
             <span className="relative z-10">I LOST SOMETHING</span>
@@ -642,11 +675,10 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
             aria-selected={activeTab === 'found'}
             onClick={() => onTabChange('found')}
             onKeyDown={handleTabKeyDown}
-            className={`relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
-              activeTab === 'found'
-                ? 'text-[#047857]'
+            className={`relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${activeTab === 'found'
+                ? 'text-emerald-700'
                 : 'text-[#475569] hover:text-[#0F172A]'
-            }`}
+              }`}
           >
             {activeTab === 'found' && (
               <motion.span
@@ -665,7 +697,7 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
       </div>
 
       {/* Tab Panels */}
-      <div className="rounded-3xl border border-[#E2E8F0] bg-white p-5 sm:p-8 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]">
+      <div className="rounded-2xl border border-indigo-100/80 bg-white/90 backdrop-blur-md p-5 sm:p-8 shadow-[0_8px_30px_rgba(79,70,229,0.06)]">
         <AnimatePresence mode="wait">
           {activeTab === 'lost' ? (
             <motion.div
@@ -702,11 +734,10 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                       const file = e.dataTransfer.files?.[0]
                       if (file) handleFileSelected(file, 'lost')
                     }}
-                    className={`relative overflow-hidden rounded-2xl border-2 border-dashed transition ${
-                      lostDragOver
+                    className={`relative overflow-hidden rounded-2xl border-2 border-dashed transition ${lostDragOver
                         ? 'border-indigo-500 bg-indigo-50/70'
                         : 'border-slate-200 bg-slate-50/70 hover:border-indigo-300'
-                    }`}
+                      }`}
                   >
                     <input
                       ref={lostFileInputRef}
@@ -750,19 +781,19 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                         />
                       )}
 
-                      {/* 2-second Glowing Laser Scan Overlay */}
+                      {/* 2-second Glowing Electric Sky Laser Scan Overlay */}
                       <AnimatePresence>
                         {lostScanning && (
                           <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="absolute inset-0 z-20 bg-indigo-950/55 backdrop-blur-[1px] flex flex-col items-center justify-center"
+                            className="absolute inset-0 z-20 bg-slate-950/55 backdrop-blur-[1px] flex flex-col items-center justify-center"
                           >
-                            <div className="animate-laser-sweep absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_20px_4px_rgba(99,102,241,0.9)]" />
-                            <div className="rounded-xl border border-indigo-400/50 bg-slate-900/85 px-4 py-2 text-center shadow-lg">
-                              <div className="flex items-center justify-center gap-2 text-xs font-bold text-indigo-200">
-                                <ScanLine className="h-4 w-4 text-cyan-300 animate-pulse" aria-hidden="true" />
+                            <div className="animate-laser-sweep absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#0EA5E9] to-transparent shadow-[0_0_22px_5px_rgba(14,165,233,0.95)]" />
+                            <div className="rounded-xl border border-sky-400/50 bg-slate-900/85 px-4 py-2 text-center shadow-lg">
+                              <div className="flex items-center justify-center gap-2 text-xs font-bold text-sky-200">
+                                <ScanLine className="h-4 w-4 text-[#0EA5E9] animate-pulse" aria-hidden="true" />
                                 {geminiApiKey
                                   ? 'Running Gemini 2.5 Flash Vision...'
                                   : 'Sampling Pixel Colors & Context...'}
@@ -854,6 +885,52 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                       {lostFormError}
                     </div>
                   )}
+
+                  {/* Auto-filled Reporter Email & Phone Bar */}
+                  <div className="rounded-xl border border-indigo-100 bg-[#F8FAFF] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A]">
+                        <UserCheck className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                        Reporter Contact Details
+                      </span>
+                      {currentUser && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                          <ShieldCheck className="h-3 w-3 text-[#10B981]" aria-hidden="true" />
+                          Verified Account ({currentUser.verifiedBadge})
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="lost-reporter-email" className="visually-hidden">
+                          Reporter Email Address
+                        </label>
+                        <input
+                          id="lost-reporter-email"
+                          type="email"
+                          value={reporterEmail}
+                          onChange={(e) => setReporterEmail(e.target.value)}
+                          placeholder="Email Address (e.g. name@example.com)"
+                          autoComplete="email"
+                          className="w-full min-h-[38px] rounded-lg border border-indigo-100 bg-white px-3 text-xs text-[#0F172A] focus:border-indigo-500"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="lost-reporter-phone" className="visually-hidden">
+                          Reporter Phone Number
+                        </label>
+                        <input
+                          id="lost-reporter-phone"
+                          type="tel"
+                          value={reporterPhone}
+                          onChange={(e) => setReporterPhone(e.target.value)}
+                          placeholder="Phone Number (e.g. +91 98765 43210)"
+                          autoComplete="tel"
+                          className="w-full min-h-[38px] rounded-lg border border-indigo-100 bg-white px-3 text-xs text-[#0F172A] focus:border-indigo-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
@@ -952,16 +1029,14 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                               key={loc}
                               type="button"
                               onClick={() => setLostLocation(loc)}
-                              className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
-                                selected
+                              className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${selected
                                   ? 'border-[#F59E0B] bg-amber-50 text-[#B45309] shadow-2xs'
                                   : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-amber-300 hover:bg-white'
-                              }`}
+                                }`}
                             >
                               <MapPin
-                                className={`h-3.5 w-3.5 shrink-0 ${
-                                  selected ? 'text-[#F59E0B]' : 'text-[#64748B]'
-                                }`}
+                                className={`h-3.5 w-3.5 shrink-0 ${selected ? 'text-[#F59E0B]' : 'text-[#64748B]'
+                                  }`}
                                 aria-hidden="true"
                               />
                               <span className="truncate">{loc}</span>
@@ -1008,12 +1083,12 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <p className="text-xs text-[#64748B] flex items-center gap-1.5 font-medium">
-                      <Shield className="h-4 w-4 text-[#4F46E5]" aria-hidden="true" />
+                      <Shield className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                       Matches require passing the AI Ownership Verification Gate.
                     </p>
                     <button
                       type="submit"
-                      className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-6 py-3 text-sm font-bold text-white shadow-[0_6px_18px_-4px_rgba(79,70,229,0.45)] transition hover:bg-[#4338CA] active:scale-[0.98] cursor-pointer"
+                      className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] cursor-pointer"
                     >
                       <Search className="h-4.5 w-4.5" aria-hidden="true" />
                       Launch AI Detective Search
@@ -1056,11 +1131,10 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                       const file = e.dataTransfer.files?.[0]
                       if (file) handleFileSelected(file, 'found')
                     }}
-                    className={`relative overflow-hidden rounded-2xl border-2 border-dashed transition ${
-                      foundDragOver
+                    className={`relative overflow-hidden rounded-2xl border-2 border-dashed transition ${foundDragOver
                         ? 'border-emerald-500 bg-emerald-50/70'
                         : 'border-slate-200 bg-slate-50/70 hover:border-emerald-400'
-                    }`}
+                      }`}
                   >
                     <input
                       ref={foundFileInputRef}
@@ -1201,6 +1275,52 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                     </div>
                   )}
 
+                  {/* Auto-filled Finder Email & Phone Bar */}
+                  <div className="rounded-xl border border-emerald-100 bg-[#F8FAFF] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A]">
+                        <UserCheck className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
+                        Finder Contact (Vault Receipt)
+                      </span>
+                      {currentUser && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                          <ShieldCheck className="h-3 w-3 text-[#10B981]" aria-hidden="true" />
+                          Verified Account ({currentUser.verifiedBadge})
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="found-reporter-email" className="visually-hidden">
+                          Finder Email Address
+                        </label>
+                        <input
+                          id="found-reporter-email"
+                          type="email"
+                          value={reporterEmail}
+                          onChange={(e) => setReporterEmail(e.target.value)}
+                          placeholder="Email Address (e.g. name@example.com)"
+                          autoComplete="email"
+                          className="w-full min-h-[38px] rounded-lg border border-emerald-100 bg-white px-3 text-xs text-[#0F172A] focus:border-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="found-reporter-phone" className="visually-hidden">
+                          Finder Phone Number
+                        </label>
+                        <input
+                          id="found-reporter-phone"
+                          type="tel"
+                          value={reporterPhone}
+                          onChange={(e) => setReporterPhone(e.target.value)}
+                          placeholder="Phone Number (e.g. +91 98765 43210)"
+                          autoComplete="tel"
+                          className="w-full min-h-[38px] rounded-lg border border-emerald-100 bg-white px-3 text-xs text-[#0F172A] focus:border-emerald-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   {vaultDepositSuccess && (
                     <motion.div
                       initial={{ opacity: 0, y: -6 }}
@@ -1298,16 +1418,14 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                                 key={loc}
                                 type="button"
                                 onClick={() => setFoundLocation(loc)}
-                                className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
-                                  selected
+                                className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${selected
                                     ? 'border-[#10B981] bg-emerald-50 text-[#047857] shadow-2xs'
                                     : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-emerald-300 hover:bg-white'
-                                }`}
+                                  }`}
                               >
                                 <MapPin
-                                  className={`h-3.5 w-3.5 shrink-0 ${
-                                    selected ? 'text-[#10B981]' : 'text-[#64748B]'
-                                  }`}
+                                  className={`h-3.5 w-3.5 shrink-0 ${selected ? 'text-[#10B981]' : 'text-[#64748B]'
+                                    }`}
                                   aria-hidden="true"
                                 />
                                 <span className="truncate">{loc}</span>
@@ -1383,7 +1501,7 @@ export const ReportWorkspace: React.FC<ReportWorkspaceProps> = ({
                   <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
                     <button
                       type="submit"
-                      className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#047857] px-6 py-3 text-sm font-bold text-white shadow-[0_6px_18px_-4px_rgba(16,185,129,0.4)] transition hover:bg-emerald-800 active:scale-[0.98] cursor-pointer"
+                      className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition hover:from-emerald-500 hover:to-teal-400 active:scale-[0.98] cursor-pointer"
                     >
                       <Vault className="h-4.5 w-4.5" aria-hidden="true" />
                       Deposit into Detective Vault

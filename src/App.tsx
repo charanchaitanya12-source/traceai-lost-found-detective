@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { ShieldCheck } from 'lucide-react'
 import { AgenticWorkflowModal, ModalMode } from './components/AgenticWorkflowModal'
+import { AuthGate, TRACEAI_AUTH_USER_KEY } from './components/AuthGate'
 import { FloatingDemoTrigger } from './components/FloatingDemoTrigger'
 import { HeroScanner } from './components/HeroScanner'
 import { LiveCasesFeed } from './components/LiveCasesFeed'
@@ -13,7 +14,7 @@ import {
 } from './components/ReportWorkspace'
 import { TopNavBar } from './components/TopNavBar'
 import { HUB_ZONES, INITIAL_CASES, INITIAL_NOTIFICATIONS } from './data/mockCases'
-import { HubZone, LostFoundCase, NotificationAlert } from './types'
+import { HubZone, LostFoundCase, NotificationAlert, TraceUser } from './types'
 import { generateDynamicVerification } from './utils/aiVisionExtractor'
 
 export function App() {
@@ -21,6 +22,16 @@ export function App() {
   const [cases, setCases] = useState<LostFoundCase[]>(INITIAL_CASES)
   const [notifications, setNotifications] = useState<NotificationAlert[]>(INITIAL_NOTIFICATIONS)
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('lost')
+
+  // Auth gate state persisted in localStorage under 'traceai_authenticated_user'
+  const [currentUser, setCurrentUser] = useState<TraceUser | null>(() => {
+    try {
+      const saved = window.localStorage.getItem(TRACEAI_AUTH_USER_KEY)
+      return saved ? (JSON.parse(saved) as TraceUser) : null
+    } catch {
+      return null
+    }
+  })
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false)
@@ -72,6 +83,16 @@ export function App() {
     setNotifications((prev) => prev.filter((n) => n.id !== id))
   }
 
+  const handleSignOut = () => {
+    setCurrentUser(null)
+    try {
+      window.localStorage.removeItem(TRACEAI_AUTH_USER_KEY)
+    } catch {
+      // Ignore storage errors
+    }
+    setLiveStatusMessage('Logged out. Access gate locked.')
+  }
+
   const handleSubmitLost = (payload: LostSubmissionPayload) => {
     const zoneInfo = HUB_ZONES.find((z) => z.id === selectedZone) ?? HUB_ZONES[0]
     const randomNum = Math.floor(9850 + Math.random() * 140)
@@ -110,6 +131,9 @@ export function App() {
       extractedTags: resolvedTags,
       imageDataUrl: payload.imageDataUrl,
       isUserSubmitted: true,
+      reportedBy: payload.reporterName,
+      reporterContact: payload.reporterContact,
+      verifiedAccount: payload.verifiedAccount,
       matchBreakdown: dynamicMatch.matchBreakdown,
       verificationQuestions: dynamicMatch.verificationQuestions,
       recoveryCode,
@@ -164,6 +188,9 @@ export function App() {
       extractedTags: payload.extractedTags,
       imageDataUrl: payload.imageDataUrl,
       isUserSubmitted: true,
+      reportedBy: payload.reporterName,
+      reporterContact: payload.reporterContact,
+      verifiedAccount: payload.verifiedAccount,
       matchBreakdown: dynamicMatch.matchBreakdown,
       verificationQuestions: dynamicMatch.verificationQuestions,
       recoveryCode: `TRC-${randomNum}`,
@@ -229,6 +256,19 @@ export function App() {
     setLiveStatusMessage(`Case ${caseId} marked as Recovered.`)
   }
 
+  if (!currentUser) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <AuthGate
+          onAuthenticated={(user) => {
+            setCurrentUser(user)
+            setLiveStatusMessage(`Authenticated as ${user.email}. Welcome to TraceAI.`)
+          }}
+        />
+      </MotionConfig>
+    )
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-alabaster-canvas text-[#0F172A]">
@@ -247,6 +287,8 @@ export function App() {
           onNotificationClick={handleNotificationClick}
           onDismissNotification={handleDismissNotification}
           onStartDemo={handleStartDemo}
+          currentUser={currentUser}
+          onSignOut={handleSignOut}
         />
 
         <main id="main-content" tabIndex={-1}>
@@ -261,6 +303,7 @@ export function App() {
             onTabChange={setWorkspaceTab}
             selectedZone={selectedZone}
             cases={cases}
+            currentUser={currentUser}
             onSubmitLost={handleSubmitLost}
             onSubmitFound={handleSubmitFound}
           />
@@ -273,7 +316,7 @@ export function App() {
           />
         </main>
 
-        <footer className="border-t border-[#E2E8F0] bg-white py-8 text-xs text-[#64748B] shadow-[0_-2px_12px_-4px_rgba(15,23,42,0.04)]">
+        <footer className="border-t border-indigo-100/80 bg-white/85 backdrop-blur-md py-8 text-xs text-[#64748B]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2 font-bold text-[#0F172A]">
               <ShieldCheck className="h-4 w-4 text-[#4F46E5]" aria-hidden="true" />
@@ -291,6 +334,7 @@ export function App() {
           isOpen={modalOpen}
           mode={modalMode}
           activeCase={activeModalCase}
+          currentUser={currentUser}
           onClose={() => setModalOpen(false)}
           onVerifiedCase={handleVerifiedCase}
           onMarkRecovered={handleMarkRecovered}

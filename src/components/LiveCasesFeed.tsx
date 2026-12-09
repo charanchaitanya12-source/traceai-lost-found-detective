@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Columns2,
   LayoutGrid,
@@ -26,6 +28,7 @@ interface LiveCasesFeedProps {
   selectedZone: HubZone
   onSelectZone?: (zone: HubZone) => void
   onInspectCase: (item: LostFoundCase) => void
+  feedCommand?: { tab: FeedTab; nonce: number } | null
 }
 
 const STATUS_BADGE_MAP: Record<
@@ -33,28 +36,28 @@ const STATUS_BADGE_MAP: Record<
   { bg: string; text: string; border: string; dot: string }
 > = {
   Investigating: {
-    bg: 'bg-amber-50',
-    text: 'text-[#B45309]',
-    border: 'border-amber-200',
-    dot: 'bg-[#F59E0B]',
+    bg: 'bg-orange-50/95',
+    text: 'text-orange-700',
+    border: 'border-orange-200',
+    dot: 'bg-[#F97316]',
   },
   'Match Found': {
-    bg: 'bg-indigo-50/90',
-    text: 'text-[#4F46E5]',
-    border: 'border-indigo-200',
-    dot: 'bg-[#4F46E5]',
+    bg: 'bg-sky-50/95',
+    text: 'text-sky-700',
+    border: 'border-sky-200',
+    dot: 'bg-[#0EA5E9]',
   },
   'Verified Claim': {
-    bg: 'bg-emerald-50',
-    text: 'text-[#047857]',
+    bg: 'bg-emerald-50/95',
+    text: 'text-emerald-700',
     border: 'border-emerald-200',
     dot: 'bg-[#10B981]',
   },
   Recovered: {
-    bg: 'bg-slate-100',
-    text: 'text-[#475569]',
-    border: 'border-[#E2E8F0]',
-    dot: 'bg-[#64748B]',
+    bg: 'bg-emerald-50/80',
+    text: 'text-emerald-700',
+    border: 'border-emerald-200/80',
+    dot: 'bg-[#10B981]',
   },
 }
 
@@ -63,6 +66,7 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
   selectedZone,
   onSelectZone,
   onInspectCase,
+  feedCommand,
 }) => {
   const [feedTab, setFeedTab] = useState<FeedTab>('all')
   const [viewMode, setViewMode] = useState<ViewMode>('split')
@@ -71,6 +75,14 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
   const [showAllZones, setShowAllZones] = useState(false)
   const [focusedCaseId, setFocusedCaseId] = useState<string | null>('CASE-9842')
   const mapContainerRef = useRef<HTMLDivElement>(null)
+  const carouselTrackRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({})
+
+  useEffect(() => {
+    if (!feedCommand) return
+    setFeedTab(feedCommand.tab)
+    setShowAllZones(true)
+  }, [feedCommand])
 
   // Focus feed on the newly selected hub when user switches hub selector
   useEffect(() => {
@@ -78,6 +90,50 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
     const firstInZone = cases.find((c) => c.zone === selectedZone)
     setFocusedCaseId(firstInZone?.id ?? null)
   }, [selectedZone])
+
+  const scrollCarouselBy = (direction: 'left' | 'right') => {
+    const track = carouselTrackRef.current
+    if (!track) return
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const delta = direction === 'left' ? -356 : 356
+    track.scrollBy({
+      left: delta,
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    })
+  }
+
+  const handleSelectCaseFromMap = (caseId: string | null) => {
+    setFocusedCaseId(caseId)
+    if (!caseId) return
+
+    const targetCase = cases.find((c) => c.id === caseId)
+    if (targetCase) {
+      if (targetCase.status === 'Recovered' && feedTab !== 'recovered') {
+        setFeedTab('recovered')
+      } else if (targetCase.status !== 'Recovered' && feedTab === 'recovered') {
+        setFeedTab('all')
+      }
+      if (selectedCategory !== 'All' && targetCase.category !== selectedCategory) {
+        setSelectedCategory('All')
+      }
+    }
+
+    window.setTimeout(() => {
+      const cardEl = cardRefs.current[caseId]
+      if (cardEl) {
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        cardEl.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          inline: 'center',
+          block: 'nearest',
+        })
+      }
+    }, 60)
+  }
 
   const handleLocateOnMap = (item: LostFoundCase) => {
     if (item.zone !== selectedZone) {
@@ -140,10 +196,10 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
       className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:px-8"
     >
       {/* Header & Feed Tabs */}
-      <div className="flex flex-col gap-4 border-b border-[#E2E8F0] pb-5 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 border-b border-indigo-100/80 pb-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-[#B45309] border border-amber-200">
-            <span className="h-2 w-2 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700 border border-orange-200/80">
+            <span className="h-2 w-2 rounded-full bg-[#F97316] animate-pulse" aria-hidden="true" />
             Real-Time Detective Dispatch
           </span>
           <h2
@@ -161,7 +217,7 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
         <div
           role="tablist"
           aria-label="Case feed filter tabs"
-          className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]"
+          className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-indigo-100/80 bg-white/90 backdrop-blur-md p-1.5 shadow-[0_8px_30px_rgba(79,70,229,0.06)]"
         >
           {(
             [
@@ -179,13 +235,13 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
                 aria-selected={active}
                 onClick={() => setFeedTab(tab.id)}
                 className={`relative shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${active
-                    ? 'bg-[#4F46E5] text-white shadow-xs border-b-2 border-indigo-900'
-                    : 'text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]'
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm border-b-2 border-indigo-800'
+                    : 'text-[#475569] hover:bg-indigo-50/60 hover:text-[#0F172A]'
                   }`}
               >
                 {tab.label}{' '}
                 <span
-                  className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-mono-tech ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-[#475569]'
+                  className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-mono-tech ${active ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700'
                     }`}
                 >
                   {tab.count}
@@ -212,7 +268,7 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search headphones, library, CASE-9842..."
-            className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-4 text-sm text-[#0F172A] shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full min-h-[44px] rounded-xl border border-indigo-100/90 bg-white/90 backdrop-blur-sm pl-10 pr-4 text-sm text-[#0F172A] shadow-[0_8px_30px_rgba(79,70,229,0.05)] transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
           />
         </search>
 
@@ -221,7 +277,7 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
           <div
             role="group"
             aria-label="Feed layout view mode"
-            className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-2xs"
+            className="inline-flex items-center rounded-xl border border-indigo-100/80 bg-white/90 backdrop-blur-sm p-1 shadow-2xs"
           >
             {(
               [
@@ -239,8 +295,8 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
                   onClick={() => setViewMode(id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                     active
-                      ? 'bg-[#4F46E5] text-white shadow-2xs'
-                      : 'text-[#475569] hover:text-[#0F172A] hover:bg-slate-50'
+                      ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                      : 'text-[#475569] hover:text-[#0F172A] hover:bg-indigo-50/50'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -261,8 +317,8 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${active
-                    ? 'bg-[#0F172A] text-white shadow-xs'
-                    : 'border border-[#E2E8F0] bg-white text-[#475569] hover:border-indigo-300 hover:text-[#4F46E5]'
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                    : 'border border-indigo-100/90 bg-white/90 text-[#475569] hover:border-indigo-300 hover:text-indigo-700'
                   }`}
               >
                 {cat}
@@ -283,24 +339,15 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
         </div>
       </div>
 
-      {/* Interactive Map / Split / Grid Layout */}
-      <div
-        className={`mt-6 ${
-          viewMode === 'split'
-            ? 'grid grid-cols-1 gap-6 lg:grid-cols-12 items-start'
-            : 'space-y-6'
-        }`}
-      >
+      {/* Interactive Map on Top + Compact Horizontal Item Carousel Below */}
+      <div className="mt-5 space-y-5">
         {(viewMode === 'map' || viewMode === 'split') && (
-          <div
-            ref={mapContainerRef}
-            className={viewMode === 'split' ? 'lg:col-span-7 lg:sticky lg:top-28' : 'w-full'}
-          >
+          <div ref={mapContainerRef} className="w-full">
             <InteractiveHubMap
               selectedZone={selectedZone}
               cases={cases}
               focusedCaseId={focusedCaseId}
-              onSelectCase={setFocusedCaseId}
+              onSelectCase={handleSelectCaseFromMap}
               onInspectCase={onInspectCase}
               variant="full"
             />
@@ -308,9 +355,42 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
         )}
 
         {viewMode !== 'map' && (
-          <div className={viewMode === 'split' ? 'lg:col-span-5' : 'w-full'}>
+          <div className="w-full" role="region" aria-roledescription="carousel" aria-label="Active cases carousel">
+            {/* Carousel Controls Bar */}
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+                  Case Feed ({filteredCases.length})
+                </span>
+                <span className="hidden sm:inline text-xs text-[#64748B]">
+                  • Scroll horizontally or click any map pin above to spotlight
+                </span>
+              </div>
+
+              {filteredCases.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollCarouselBy('left')}
+                    aria-label="Scroll cases left"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#0F172A] shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/80 hover:text-[#4F46E5] active:scale-95 touch-manipulation cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4.5 w-4.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollCarouselBy('right')}
+                    aria-label="Scroll cases right"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#0F172A] shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/80 hover:text-[#4F46E5] active:scale-95 touch-manipulation cursor-pointer"
+                  >
+                    <ChevronRight className="h-4.5 w-4.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
+
             {filteredCases.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
+              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
                 <p className="font-display text-base font-bold text-[#0F172A]">
                   No matching cases in this view
                 </p>
@@ -330,39 +410,44 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
                 </button>
               </div>
             ) : (
-              <motion.div
-                layout
-                className={`grid grid-cols-1 gap-5 ${
-                  viewMode === 'split'
-                    ? 'sm:grid-cols-2 lg:grid-cols-1'
-                    : 'sm:grid-cols-2 lg:grid-cols-3'
-                }`}
+              <div
+                ref={carouselTrackRef}
+                tabIndex={0}
+                role="group"
+                aria-label="Lost and found item cards"
+                className="flex flex-row overflow-x-auto snap-x snap-mandatory gap-4 pb-2 overscroll-x-contain touch-pan-x"
               >
                 <AnimatePresence mode="popLayout">
                   {filteredCases.map((item, idx) => {
                     const style = STATUS_BADGE_MAP[item.status]
                     const statusLabel =
                       item.status === 'Match Found' && item.matchConfidence
-                        ? `${item.matchConfidence}% Match Found`
+                        ? `${item.matchConfidence}% Match`
                         : item.status
                     const isSpotlighted = focusedCaseId === item.id
 
                     return (
                       <motion.article
                         key={item.id}
+                        ref={(el) => {
+                          cardRefs.current[item.id] = el
+                        }}
+                        role="group"
+                        aria-roledescription="slide"
+                        aria-label={`${idx + 1} of ${filteredCases.length}: ${item.title}`}
                         layout
-                        initial={{ opacity: 0, y: 16 }}
+                        initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.28, delay: Math.min(idx * 0.03, 0.24) }}
-                        className={`group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-6px_rgba(79,70,229,0.12)] ${
+                        transition={{ duration: 0.24, delay: Math.min(idx * 0.03, 0.2) }}
+                        className={`group flex flex-col min-w-[320px] max-w-[350px] shrink-0 snap-start overflow-hidden rounded-2xl border bg-white/90 backdrop-blur-md shadow-[0_8px_30px_rgba(79,70,229,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_34px_rgba(79,70,229,0.12)] ${
                           isSpotlighted
-                            ? 'border-[#4F46E5] ring-2 ring-indigo-500/20'
-                            : 'border-[#E2E8F0] hover:border-indigo-300'
+                            ? 'border-indigo-500 ring-2 ring-indigo-500/25'
+                            : 'border-indigo-100/80 hover:border-indigo-300'
                         }`}
                       >
-                        {/* Visual Photo Header */}
-                        <div className="relative h-44 w-full overflow-hidden">
+                        {/* Compact Header Banner (h-24) */}
+                        <div className="relative h-24 w-full overflow-hidden">
                           <ItemIllustration
                             kind={item.visualKind}
                             imageDataUrl={item.imageDataUrl}
@@ -372,75 +457,79 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
 
                           {/* Status Pill */}
                           <span
-                            className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs ${style.bg} ${style.text} ${style.border}`}
+                            className={`absolute top-2 left-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-xs backdrop-blur-xs ${style.bg} ${style.text} ${style.border}`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
                             {statusLabel}
                           </span>
 
                           {/* Category Pill */}
-                          <span className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#0F172A] border border-[#E2E8F0] shadow-2xs backdrop-blur-xs">
+                          <span className="absolute top-2 right-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#0F172A] border border-[#E2E8F0] shadow-2xs backdrop-blur-xs">
                             {item.category}
                           </span>
 
                           {item.isUserSubmitted && (
-                            <span className="absolute bottom-2.5 left-3 rounded-md bg-[#4F46E5] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                              NEW SUBMISSION
+                            <span className="absolute bottom-1.5 left-2 rounded bg-[#4F46E5] px-1.5 py-0.5 text-[9px] font-bold text-white shadow-xs">
+                              NEW
+                            </span>
+                          )}
+                          {item.verifiedAccount && (
+                            <span className="absolute bottom-1.5 right-2 inline-flex items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50/95 px-2 py-0.5 text-[9px] font-bold text-emerald-700 shadow-xs">
+                              <CheckCircle2 className="h-2.5 w-2.5 text-[#10B981]" aria-hidden="true" />
+                              Verified Account
                             </span>
                           )}
                         </div>
 
-                        {/* Card Body */}
-                        <div className="flex flex-1 flex-col p-4 sm:p-5">
+                        {/* Compact Card Body */}
+                        <div className="flex flex-1 flex-col p-3.5">
                           <div className="flex items-start justify-between gap-2">
-                            <h3 className="font-display text-base font-bold tracking-tight text-[#0F172A] leading-snug">
+                            <h3 className="truncate font-display text-sm font-bold tracking-tight text-[#0F172A]">
                               {item.title}
                             </h3>
-                            <span className="shrink-0 font-mono-tech text-[11px] font-semibold text-[#64748B]">
+                            <span className="shrink-0 font-mono-tech text-[10px] font-semibold text-[#64748B]">
                               {item.id}
                             </span>
                           </div>
 
-                          <p className="mt-1.5 text-xs leading-relaxed text-[#475569] line-clamp-2">
+                          <p className="mt-1 text-xs leading-snug text-[#475569] line-clamp-2">
                             {item.description}
                           </p>
 
-                          {/* Metadata */}
-                          <div className="mt-3 space-y-1.5 text-xs text-[#64748B]">
-                            <div className="flex items-center gap-1.5">
-                              <MapPin className="h-3.5 w-3.5 text-[#4F46E5] shrink-0" aria-hidden="true" />
-                              <span className="truncate font-semibold text-[#0F172A]">{item.location}</span>
-                              <span className="text-[#CBD5E1]">•</span>
-                              <span className="text-[11px] font-medium text-[#64748B]">{item.zone}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              <Clock className="h-3.5 w-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
-                              <span>Reported {item.timeReported}</span>
-                            </div>
+                          {/* Compact Metadata Pills */}
+                          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-semibold text-[#0F172A] max-w-[195px]">
+                              <MapPin className="h-3 w-3 text-[#4F46E5] shrink-0" aria-hidden="true" />
+                              <span className="truncate">{item.location}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[#64748B]">
+                              <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              {item.timeReported}
+                            </span>
                           </div>
 
-                          {/* Extracted Tags */}
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {item.extractedTags.slice(0, 3).map((tag) => (
+                          {/* Compact Extracted Tag Chips */}
+                          <div className="mt-2 flex flex-wrap gap-1">
+                            {item.extractedTags.slice(0, 2).map((tag) => (
                               <span
                                 key={`${item.id}-${tag.label}`}
-                                className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono-tech text-[10px] font-medium text-[#475569]"
+                                className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-tech text-[10px] font-medium text-[#475569]"
                               >
                                 {tag.label}: {tag.value}
                               </span>
                             ))}
                           </div>
 
-                          {/* Footer Actions: Primary Case Action + Locate on Map */}
-                          <div className="mt-auto pt-4 flex flex-col gap-2">
+                          {/* Side-by-Side Footer Actions */}
+                          <div className="mt-auto pt-3 flex items-center gap-2">
                             {item.status === 'Match Found' && (
                               <button
                                 type="button"
                                 onClick={() => onInspectCase(item)}
-                                className="inline-flex w-full min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#4338CA] cursor-pointer"
+                                className="inline-flex flex-1 min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition hover:from-indigo-500 hover:to-violet-500 cursor-pointer"
                               >
-                                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                                Verify Ownership ({item.matchConfidence}% Match)
+                                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                Verify Ownership
                               </button>
                             )}
 
@@ -448,10 +537,10 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onInspectCase(item)}
-                                className="inline-flex w-full min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-800 cursor-pointer"
+                                className="inline-flex flex-1 min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition hover:from-emerald-500 hover:to-teal-400 cursor-pointer"
                               >
-                                <QrCode className="h-4 w-4" aria-hidden="true" />
-                                Open Secure Recovery Pass
+                                <QrCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                Recovery Pass
                               </button>
                             )}
 
@@ -459,36 +548,32 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onInspectCase(item)}
-                                className="inline-flex w-full min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-bold text-[#B45309] transition hover:bg-amber-100 cursor-pointer"
+                                className="inline-flex flex-1 min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700 transition hover:bg-sky-100 cursor-pointer"
                               >
-                                <Radar className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
-                                Run AI Vault Cross-Check
+                                <Radar className="h-3.5 w-3.5 shrink-0 text-[#0EA5E9]" aria-hidden="true" />
+                                Vault Check
                               </button>
                             )}
 
                             {item.status === 'Recovered' && (
-                              <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs font-semibold text-[#047857]">
-                                <span className="flex items-center gap-1.5">
-                                  <CheckCircle2 className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
-                                  Returned to Owner
-                                </span>
-                                <span className="font-mono-tech text-[11px] font-bold">
-                                  {item.recoveryCode ?? 'VERIFIED'}
-                                </span>
+                              <div className="flex flex-1 min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-2.5 py-1.5 text-xs font-semibold text-[#047857]">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981] shrink-0" aria-hidden="true" />
+                                Recovered
                               </div>
                             )}
 
                             <button
                               type="button"
                               onClick={() => handleLocateOnMap(item)}
-                              className={`inline-flex w-full min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                              aria-label={`Locate ${item.title} on map`}
+                              className={`inline-flex shrink-0 min-h-[38px] items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                                 isSpotlighted
                                   ? 'border-[#4F46E5] bg-indigo-50/90 text-[#4F46E5]'
                                   : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-indigo-300 hover:text-[#4F46E5]'
                               }`}
                             >
-                              <MapPinned className="h-3.5 w-3.5" aria-hidden="true" />
-                              {isSpotlighted ? 'Spotlighted on Map' : 'Locate on Map'}
+                              <MapPinned className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              Locate
                             </button>
                           </div>
                         </div>
@@ -496,7 +581,7 @@ export const LiveCasesFeed: React.FC<LiveCasesFeedProps> = ({
                     )
                   })}
                 </AnimatePresence>
-              </motion.div>
+              </div>
             )}
           </div>
         )}

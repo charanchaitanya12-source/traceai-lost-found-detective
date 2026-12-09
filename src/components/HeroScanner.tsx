@@ -107,15 +107,19 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
     activeHubLocations[activeTargetIndex % activeHubLocations.length] ?? activeTarget.location
 
   return (
-    <section className="relative overflow-hidden border-b border-[#E2E8F0]">
-      {/* Subtle decorative radial glows (Indigo top-right, Amber/Emerald bottom-left) */}
+    <section className="relative overflow-hidden border-b border-indigo-100/80">
+      {/* Cheerful Aurora Radial Mesh Glows (Sky-blue, Lavender-indigo, Mint-teal) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 right-0 h-[420px] w-[420px] rounded-full bg-indigo-500/[0.07] blur-3xl"
+        className="pointer-events-none absolute -top-24 -left-20 h-96 w-96 rounded-full bg-sky-300/25 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-28 -left-24 h-72 w-72 rounded-full bg-amber-400/[0.08] blur-3xl"
+        className="pointer-events-none absolute -top-28 right-8 h-[440px] w-[440px] rounded-full bg-indigo-400/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 right-1/4 h-72 w-72 rounded-full bg-emerald-300/20 blur-3xl"
       />
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-14">
@@ -126,17 +130,17 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
           transition={{ duration: 0.45 }}
           className="lg:col-span-6 space-y-6"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/80 px-3.5 py-1 text-xs font-semibold text-[#4F46E5] shadow-2xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-white/85 backdrop-blur-sm px-3.5 py-1 text-xs font-semibold text-sky-700 shadow-2xs">
             <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6366F1] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4F46E5]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0EA5E9] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0EA5E9]" />
             </span>
             Autonomous AI Agent • Active in {selectedZone}
           </div>
 
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl lg:leading-[1.12] [text-wrap:balance]">
             The Autonomous{' '}
-            <span className="bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-indigo-700 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 bg-clip-text text-transparent">
               Lost &amp; Found
             </span>{' '}
             Detective
@@ -147,18 +151,18 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
             without the hassle.
           </p>
 
-          {/* Stat Badges — Distinct Indigo, Emerald, and Warm Amber Separation */}
+          {/* Stat Badges — Electric Sky, Fresh Mint Emerald, Indigo-Violet */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/80 px-3.5 py-2 text-xs font-semibold text-[#4F46E5] shadow-2xs">
-              <Clock className="h-4 w-4 text-[#6366F1]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 rounded-xl border border-sky-200/80 bg-sky-50/90 px-3.5 py-2 text-xs font-semibold text-sky-700 shadow-2xs">
+              <Clock className="h-4 w-4 text-[#0EA5E9]" aria-hidden="true" />
               <span>Avg. Match Time: 4 mins</span>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-[#047857] shadow-2xs">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-2xs">
               <Sparkles className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
               <span>98.4% Verified Recovery</span>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-[#B45309] shadow-2xs">
-              <ShieldCheck className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/90 px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-2xs">
+              <ShieldCheck className="h-4 w-4 text-indigo-600" aria-hidden="true" />
               <span>Autonomous Verification Gate</span>
             </div>
           </div>
@@ -168,7 +172,7 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
             <button
               type="button"
               onClick={onReportLost}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-6 py-3 text-sm font-bold text-white shadow-[0_6px_18px_-4px_rgba(79,70,229,0.45)] transition hover:bg-[#4338CA] active:scale-[0.98] cursor-pointer"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] cursor-pointer"
             >
               <Search className="h-4.5 w-4.5" aria-hidden="true" />
               Report Lost Item
@@ -176,7 +180,7 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
             <button
               type="button"
               onClick={onReportFound}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-[#10B981] bg-white px-6 py-3 text-sm font-bold text-[#047857] shadow-[0_4px_14px_-4px_rgba(15,23,42,0.08)] transition hover:bg-emerald-50 active:scale-[0.98] cursor-pointer"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-emerald-500/80 bg-white/90 backdrop-blur-sm px-6 py-3 text-sm font-bold text-emerald-700 shadow-[0_6px_20px_rgba(16,185,129,0.10)] transition hover:bg-emerald-50 active:scale-[0.98] cursor-pointer"
             >
               <Eye className="h-4.5 w-4.5 text-[#10B981]" aria-hidden="true" />
               Report Found Item
@@ -191,11 +195,11 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
           transition={{ duration: 0.5, delay: 0.08 }}
           className="lg:col-span-6"
         >
-          <div className="relative mx-auto max-w-lg rounded-3xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]">
+          <div className="relative mx-auto max-w-lg rounded-2xl border border-indigo-100/80 bg-white/90 backdrop-blur-md p-5 sm:p-6 shadow-[0_8px_30px_rgba(79,70,229,0.06)] transition hover:shadow-[0_12px_36px_rgba(79,70,229,0.10)]">
             {/* Scanner Card Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-indigo-50 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50/80 border border-indigo-200 text-[#4F46E5]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 border border-sky-200/80 text-[#0EA5E9]">
                   <Radar className="h-4.5 w-4.5" aria-hidden="true" />
                 </div>
                 <div>
@@ -213,11 +217,11 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}
                 aria-label={isPaused ? 'Resume scanner animation' : 'Pause scanner animation'}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#475569] transition hover:bg-slate-100 hover:text-[#0F172A] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-100 bg-[#F8FAFF] px-2.5 py-1 text-[11px] font-semibold text-[#475569] transition hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer"
               >
                 {isPaused ? (
                   <>
-                    <Play className="h-3 w-3 text-[#4F46E5]" aria-hidden="true" />
+                    <Play className="h-3 w-3 text-indigo-600" aria-hidden="true" />
                     Play
                   </>
                 ) : (
@@ -232,7 +236,7 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
             {/* Sleek Video Scanner Showcase + Interactive Status Badges */}
             <div className="mt-4 space-y-3.5">
               {/* Video Card */}
-              <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-slate-900">
+              <div className="relative rounded-2xl overflow-hidden border border-indigo-100/80 shadow-md bg-slate-900">
                 {!videoFailed ? (
                   <div className="relative aspect-[16/10] w-full">
                     <video
@@ -252,20 +256,20 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-slate-950/30"
                     />
 
-                    {/* Subtle Laser Scan Line across video when active */}
+                    {/* Electric Sky Laser Scan Line across video when active */}
                     {!isPaused && (
                       <div
                         aria-hidden="true"
-                        className="animate-laser-sweep pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-indigo-400 to-transparent shadow-[0_0_16px_3px_rgba(99,102,241,0.75)]"
+                        className="animate-laser-sweep pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-[#0EA5E9] to-transparent shadow-[0_0_16px_3px_rgba(14,165,233,0.8)]"
                       />
                     )}
 
                     {/* Corner Reticle Brackets */}
                     <div aria-hidden="true" className="pointer-events-none absolute inset-3">
-                      <span className="absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-indigo-400/80 rounded-tl-xs" />
-                      <span className="absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-indigo-400/80 rounded-tr-xs" />
-                      <span className="absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-emerald-400/80 rounded-bl-xs" />
-                      <span className="absolute bottom-0 right-0 h-3 w-3 border-b-2 border-r-2 border-emerald-400/80 rounded-br-xs" />
+                      <span className="absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-sky-400/90 rounded-tl-xs" />
+                      <span className="absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-sky-400/90 rounded-tr-xs" />
+                      <span className="absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-emerald-400/90 rounded-bl-xs" />
+                      <span className="absolute bottom-0 right-0 h-3 w-3 border-b-2 border-r-2 border-emerald-400/90 rounded-br-xs" />
                     </div>
 
                     {/* Top HUD Pill */}
@@ -273,12 +277,12 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/75 backdrop-blur-xs border border-white/15 px-2.5 py-1 text-[10px] font-mono-tech font-semibold text-white">
                         <span
                           aria-hidden="true"
-                          className={`h-1.5 w-1.5 rounded-full ${isPaused ? 'bg-amber-400' : 'bg-[#10B981] animate-pulse'
+                          className={`h-1.5 w-1.5 rounded-full ${isPaused ? 'bg-[#F97316]' : 'bg-[#0EA5E9] animate-pulse'
                             }`}
                         />
                         {isPaused ? 'SCANNER PAUSED' : 'LIVE AI VISION SCAN'}
                       </span>
-                      <span className="rounded-full bg-[#4F46E5]/90 backdrop-blur-xs border border-indigo-300/30 px-2.5 py-1 text-[10px] font-mono-tech font-bold text-white">
+                      <span className="rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 backdrop-blur-xs border border-white/20 px-2.5 py-1 text-[10px] font-mono-tech font-bold text-white">
                         {activeTarget.confidence}
                       </span>
                     </div>
@@ -286,7 +290,7 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
                     {/* Bottom Active Target Caption */}
                     <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
                       <span className="rounded-lg bg-slate-950/75 backdrop-blur-xs border border-white/15 px-2.5 py-1 text-xs font-semibold text-white">
-                        Tracking: <strong className="text-amber-300">{activeTarget.name}</strong>
+                        Tracking: <strong className="text-orange-300">{activeTarget.name}</strong>
                       </span>
                       <span className="rounded-lg bg-emerald-950/80 backdrop-blur-xs border border-emerald-400/30 px-2 py-1 font-mono-tech text-[10px] font-semibold text-emerald-300">
                         {selectedZone}
@@ -336,8 +340,8 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
                       type="button"
                       onClick={() => setActiveTargetIndex(idx)}
                       className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-[11px] font-bold transition cursor-pointer ${isActive
-                          ? 'border-[#4F46E5] bg-indigo-50/80 text-[#4F46E5] shadow-2xs'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-indigo-200 hover:text-[#0F172A]'
+                        ? 'border-[#4F46E5] bg-indigo-50/80 text-[#4F46E5] shadow-2xs'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-indigo-200 hover:text-[#0F172A]'
                         }`}
                     >
                       {target.icon === 'airpods' && <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
@@ -362,15 +366,15 @@ export const HeroScanner: React.FC<HeroScannerProps> = ({
                 })}
               </div>
 
-              {/* Scanner Status Badges Strip (Indigo, Amber, Emerald) */}
+              {/* Scanner Status Badges Strip (Electric Sky, Sunset Coral, Mint Emerald) */}
               <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
-                <span className="rounded-lg border border-indigo-200 bg-indigo-50/90 px-2.5 py-1 font-mono-tech text-[11px] font-medium text-[#475569] shadow-2xs">
-                  [Category: <strong className="text-[#4F46E5]">{activeTarget.category}</strong>]
+                <span className="rounded-lg border border-sky-200 bg-sky-50/90 px-2.5 py-1 font-mono-tech text-[11px] font-medium text-[#475569] shadow-2xs">
+                  [Category: <strong className="text-sky-700">{activeTarget.category}</strong>]
                 </span>
-                <span className="rounded-lg border border-amber-200 bg-amber-50/90 px-2.5 py-1 font-mono-tech text-[11px] font-medium text-[#475569] shadow-2xs">
-                  [Extracted: <strong className="text-[#B45309]">{activeTarget.extracted}</strong>]
+                <span className="rounded-lg border border-orange-200 bg-orange-50/90 px-2.5 py-1 font-mono-tech text-[11px] font-medium text-[#475569] shadow-2xs">
+                  [Extracted: <strong className="text-orange-700">{activeTarget.extracted}</strong>]
                 </span>
-                <span className="rounded-lg border border-emerald-200 bg-emerald-50/90 px-2.5 py-1 font-mono-tech text-[11px] font-medium text-[#047857] shadow-2xs">
+                <span className="rounded-lg border border-emerald-200 bg-emerald-50/90 px-2.5 py-1 font-mono-tech text-[11px] font-medium text-emerald-700 shadow-2xs">
                   [Location: <strong>{activeLocation}</strong>]
                 </span>
               </div>
